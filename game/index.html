@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THE HONEY VAULT — three locks, one very awake hive</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; overflow: hidden; background: #3a2408;
+    font-family: "Trebuchet MS", "Segoe UI", Verdana, sans-serif; color: #3a2408; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px;
+    transform-origin: center center; background: #f7b733; overflow: hidden;
+    box-shadow: 0 0 60px rgba(0,0,0,.6); }
+  /* ---------- HUD ---------- */
+  #hud { position: absolute; left: 0; top: 0; width: 1280px; height: 54px; z-index: 40;
+    background: linear-gradient(180deg, #5b3a10, #402806); color: #ffe9b8;
+    display: flex; align-items: center; gap: 18px; padding: 0 16px;
+    border-bottom: 4px solid #f2a007; }
+  #hud .title { font-size: 25px; font-weight: 900; letter-spacing: 1px; color: #ffd23f;
+    text-shadow: 2px 2px 0 #7a4a00; white-space: nowrap; }
+  #hud .title small { display: block; font-size: 10.5px; letter-spacing: 2.5px; color: #ffcf87;
+    text-shadow: none; font-weight: 700; }
+  .stat { background: rgba(255,233,184,.14); border: 2px solid rgba(255,210,63,.55);
+    border-radius: 10px; padding: 3px 12px; text-align: center; min-width: 92px; }
+  .stat b { display: block; font-size: 19px; line-height: 1.05; color: #fff3d6; }
+  .stat span { font-size: 9.5px; letter-spacing: 2px; color: #ffcf87; font-weight: 700; }
+  #lockpips { display: flex; gap: 6px; align-items: center; }
+  .pip { width: 26px; height: 26px; border-radius: 50%; border: 3px solid #ffd23f;
+    background: #8a2b12; color: #ffe9b8; font-size: 13px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center; }
+  .pip.open { background: #1d9e75; color: #fff; }
+  .hudbtn { cursor: pointer; border: 3px solid #402806; border-radius: 12px;
+    background: linear-gradient(180deg, #ffd23f, #f2a007); color: #402806;
+    font: 900 16px "Trebuchet MS", sans-serif; padding: 7px 16px;
+    box-shadow: 0 3px 0 #402806; }
+  .hudbtn:hover { filter: brightness(1.08); }
+  .hudbtn:active { transform: translateY(2px); box-shadow: 0 1px 0 #402806; }
+  #objective { position: absolute; left: 0; top: 54px; width: 1280px; height: 40px; z-index: 39;
+    background: linear-gradient(90deg, #0e6e63, #12907f 55%, #0e6e63); color: #eafff8;
+    display: flex; align-items: center; gap: 14px; padding: 0 18px;
+    font-size: 19px; font-weight: 800; border-bottom: 3px solid #083f39; }
+  #objective .goal-tag { background: #ffd23f; color: #402806; border-radius: 8px;
+    padding: 2px 10px; font-size: 13px; letter-spacing: 1.5px; white-space: nowrap; }
+  #dots { margin-left: auto; display: flex; gap: 5px; }
+  .dot { width: 13px; height: 13px; border-radius: 50%; background: rgba(255,255,255,.28);
+    border: 2px solid rgba(255,255,255,.65); }
+  .dot.done { background: #ffd23f; border-color: #fff3d6; }
+  /* ---------- Room ---------- */
+  #room { position: absolute; left: 0; top: 94px; width: 1280px; height: 536px; }
+  #room svg.art { position: absolute; inset: 0; width: 1280px; height: 536px; display: block; }
+  .hot { position: absolute; z-index: 12; cursor: pointer; border-radius: 14px;
+    border: 3px solid transparent; background: transparent; padding: 0; }
+  .hot:hover, .hot:focus-visible { border-color: #fff; outline: 3px solid #0e6e63;
+    background: rgba(255,255,255,.16); }
+  .hot .tag { position: absolute; left: 50%; bottom: -11px; transform: translateX(-50%);
+    background: #402806; color: #ffe9b8; font: 800 11.5px "Trebuchet MS", sans-serif;
+    letter-spacing: .6px; padding: 2px 9px; border-radius: 8px; white-space: nowrap;
+    border: 2px solid #ffd23f; pointer-events: none; opacity: 0; transition: opacity .15s; z-index: 20; }
+  .hot:hover .tag, .hot:focus-visible .tag { background: #0e6e63; color: #fff; opacity: 1; }
+  .hot.done { cursor: default; }
+  .hot.done:hover { border-color: transparent; outline: none; background: transparent; }
+  .bee { position: absolute; z-index: 15; width: 30px; height: 22px; pointer-events: none;
+    filter: drop-shadow(2px 3px 2px rgba(64,40,6,.35)); }
+  .bee .body { position: absolute; left: 4px; top: 6px; width: 23px; height: 15px;
+    border-radius: 50%; background: repeating-linear-gradient(90deg,
+      #ffd23f 0 6px, #3a2408 6px 10px, #ffd23f 10px 15px, #3a2408 15px 19px, #ffd23f 19px 23px);
+    border: 1.5px solid #3a2408; }
+  .bee .wing { position: absolute; left: 10px; top: 0; width: 15px; height: 9px;
+    border-radius: 50%; background: rgba(230,248,255,.85); border: 1px solid rgba(90,140,160,.7);
+    transform: rotate(-24deg); animation: flap .16s infinite alternate; }
+  @keyframes flap { from { transform: rotate(-34deg) scaleY(.7); } to { transform: rotate(-10deg) scaleY(1.1); } }
+  .smoke { position: absolute; z-index: 14; border-radius: 50%; pointer-events: none;
+    background: radial-gradient(circle, rgba(255,255,255,.85), rgba(255,255,255,0) 70%);
+    animation: puff 2.6s ease-out forwards; }
+  @keyframes puff { 0% { transform: scale(.4); opacity: .9; }
+    100% { transform: scale(2.6) translateY(-70px); opacity: 0; } }
+  .spark { position: absolute; z-index: 16; pointer-events: none; font-size: 22px;
+    color: #fff3d6; text-shadow: 0 0 8px #f2a007; animation: rise 1.1s ease-out forwards; }
+  @keyframes rise { 0% { transform: translateY(0) scale(.7); opacity: 1; }
+    100% { transform: translateY(-56px) scale(1.25); opacity: 0; } }
+  #toast { position: absolute; left: 50%; top: 108px; transform: translateX(-50%); z-index: 35;
+    max-width: 880px; background: rgba(64,40,6,.94); color: #ffe9b8; border: 3px solid #ffd23f;
+    border-radius: 16px; padding: 10px 22px; font-size: 20px; font-weight: 800;
+    text-align: center; opacity: 0; transition: opacity .25s; pointer-events: none;
+    box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  #toast.show { opacity: 1; }
+  /* ---------- Inventory ---------- */
+  #inventory { position: absolute; left: 0; bottom: 0; width: 1280px; height: 90px; z-index: 40;
+    background: linear-gradient(180deg, #6b4514, #402806); border-top: 4px solid #f2a007;
+    display: flex; align-items: center; gap: 12px; padding: 8px 16px; }
+  #inventory .inv-label { color: #ffd23f; font-weight: 900; letter-spacing: 1px;
+    font-size: 11px; writing-mode: vertical-rl; transform: rotate(180deg); }
+  .slot { width: 118px; height: 70px; border-radius: 14px; cursor: pointer; position: relative;
+    background: linear-gradient(180deg, #fff6dd, #ffe1a0); border: 3px solid #a8731c;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; }
+  .slot.empty { background: rgba(255,233,184,.1); border: 3px dashed rgba(255,210,63,.4);
+    cursor: default; }
+  .slot .ico { font-size: 30px; line-height: 1; }
+  .slot .nm { font-size: 12.5px; font-weight: 900; letter-spacing: .4px; color: #5b3a10; }
+  .slot.sel { border-color: #fff; outline: 4px solid #12907f; transform: translateY(-5px);
+    background: linear-gradient(180deg, #ffffff, #d8fff2); }
+  .slot.used { opacity: .45; filter: grayscale(.7); }
+  #inv-hint { margin-left: auto; color: #ffcf87; font-size: 15px; font-weight: 700;
+    max-width: 300px; text-align: right; line-height: 1.3; }
+  /* ---------- Panels (keypad / dial / win) ---------- */
+  .overlay { position: absolute; inset: 0; z-index: 50; display: none;
+    align-items: center; justify-content: center; background: rgba(58,36,8,.45); }
+  .overlay.open { display: flex; }
+  .panel { background: linear-gradient(180deg, #fff8e2, #ffe9b8); border: 5px solid #402806;
+    border-radius: 24px; padding: 22px 30px 26px; text-align: center;
+    box-shadow: 0 18px 50px rgba(0,0,0,.5); }
+  .panel h2 { font-size: 30px; letter-spacing: 1px; color: #5b3a10; }
+  .panel p { font-size: 17px; font-weight: 700; color: #7a5210; margin: 6px 0 14px; }
+  #kp-display { font: 900 44px "Courier New", monospace; letter-spacing: 14px;
+    background: #123c36; color: #7dffd4; border-radius: 14px; padding: 8px 10px 8px 24px;
+    border: 4px solid #402806; margin-bottom: 14px; min-height: 74px; }
+  .kp-grid { display: grid; grid-template-columns: repeat(3, 76px); gap: 10px;
+    justify-content: center; }
+  .kp-btn { font: 900 30px "Trebuchet MS", sans-serif; padding: 12px 0; cursor: pointer;
+    border-radius: 14px; border: 3px solid #402806; color: #402806;
+    background: linear-gradient(180deg, #ffd23f, #f2a007); box-shadow: 0 4px 0 #402806; }
+  .kp-btn:hover { filter: brightness(1.1); }
+  .kp-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #402806; }
+  .kp-btn.wide { background: linear-gradient(180deg, #7fe3c8, #12907f); color: #06302a; }
+  .panel .close { margin-top: 16px; }
+  .dial-row { display: flex; gap: 22px; justify-content: center; margin: 8px 0 6px; }
+  .dial-btn { width: 118px; height: 118px; border-radius: 50%; cursor: pointer;
+    border: 6px solid #402806; font: 900 15px "Trebuchet MS", sans-serif; color: #402806;
+    box-shadow: 0 6px 0 #402806, inset 0 -12px 20px rgba(0,0,0,.18); }
+  .dial-btn:hover { filter: brightness(1.08); }
+  .dial-btn:active { transform: translateY(4px); box-shadow: 0 2px 0 #402806; }
+  .dial-btn .flower { display: block; font-size: 40px; line-height: 1.1; }
+  #dial-seq { font-size: 24px; font-weight: 900; letter-spacing: 6px; min-height: 34px;
+    color: #0e6e63; }
+  #win-panel { padding: 30px 54px 34px; }
+  #win-panel h2 { font-size: 52px; color: #0e6e63; text-shadow: 2px 2px 0 #ffd23f; }
+  #win-stars { font-size: 54px; color: #f2a007; letter-spacing: 8px;
+    text-shadow: 2px 2px 0 #7a4a00; }
+  #win-stats { font-size: 22px; font-weight: 800; color: #5b3a10; line-height: 1.55; }
+  .shake { animation: shake .4s; }
+  @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-9px); }
+    75% { transform: translateX(9px); } }
+  #status { position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="hud">
+    <div class="title">THE HONEY VAULT<small>THREE LOCKS · ONE VERY AWAKE HIVE</small></div>
+    <div class="stat"><span>LOCKS OPEN</span><b id="stat-locks">0 / 3</b></div>
+    <div id="lockpips"><div class="pip" id="pip1">1</div><div class="pip" id="pip2">2</div><div class="pip" id="pip3">3</div></div>
+    <div class="stat"><span>HIVE WAKES IN</span><b id="stat-timer">10:00</b></div>
+    <div class="stat"><span>SCORE</span><b id="stat-score">0</b></div>
+    <button class="hudbtn" id="btn-hint" type="button">HINT</button>
+    <button class="hudbtn" id="btn-restart" type="button">RESTART</button>
+  </div>
+  <div id="objective"><span class="goal-tag">GOAL</span><span id="objective-text"></span>
+    <div id="dots" aria-hidden="true"></div></div>
+  <div id="room"></div>
+  <div id="toast" role="status"></div>
+  <div id="inventory"><div class="inv-label">INVENTORY</div><div id="slots" style="display:flex;gap:12px"></div>
+    <div id="inv-hint">Click a glowing spot to search.<br>Select an item, then click where to use it.</div></div>
+
+  <div class="overlay" id="keypad-overlay">
+    <div class="panel" id="keypad-panel">
+      <h2>LOCK 2 · KEYPAD</h2>
+      <p id="kp-note">The queen's mark is the code. Three digits.</p>
+      <div id="kp-display">_ _ _</div>
+      <div class="kp-grid" id="kp-grid"></div>
+      <button class="hudbtn close" id="kp-close" type="button">STEP BACK (Esc)</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="dial-overlay">
+    <div class="panel" id="dial-panel">
+      <h2>LOCK 3 · FLOWER DIAL</h2>
+      <p>Turn the dial to each flower in the order the bees visit them.</p>
+      <div class="dial-row" id="dial-row"></div>
+      <div id="dial-seq">· · ·</div>
+      <button class="hudbtn close" id="dial-close" type="button">STEP BACK (Esc)</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="win-overlay">
+    <div class="panel" id="win-panel">
+      <h2>YOU ESCAPED!</h2>
+      <div id="win-stars">★★★</div>
+      <div id="win-stats"></div>
+      <p>The vault door swings wide. The hive hums on, none the wiser.</p>
+      <button class="hudbtn" id="win-again" type="button">PLAY AGAIN (R)</button>
+    </div>
+  </div>
+  <p id="status" role="status" aria-live="polite"></p>
+</div>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>
