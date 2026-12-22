@@ -1,6 +1,6 @@
-[![make.fun](https://make.fun/badge.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
-[![make.fun bounty](https://img.shields.io/badge/make.fun-best--escape--room--game-ffb020)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
-[![Play on make.fun](https://img.shields.io/badge/play-THE%20HONEY%20VAULT-0e6e63)](https://make.fun/bounty/best-escape-room-game-20261221-1600)
+[![make.fun · best-escape-room-game-20261221-1600](https://make.fun/badge/best-escape-room-game-20261221-1600.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
+[![rank](https://make.fun/badge/best-escape-room-game-20261221-1600/yongkangz531-hash/the-honey-vault-escape/rank.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
+[![reward](https://make.fun/badge/best-escape-room-game-20261221-1600/yongkangz531-hash/the-honey-vault-escape/reward.svg)](https://make.fun/bounty/best-escape-room-game-20261221-1600?utm_source=github&utm_medium=readme&utm_campaign=best-escape-room-game-20261221-1600)
 
 # THE HONEY VAULT — three locks, one very awake hive
 
